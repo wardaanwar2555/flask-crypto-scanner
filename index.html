@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoShield | Flask Backend Encryption Tool</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+        }
+
+        body {
+            background: black;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .crypto-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: black;
+            padding: 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header h1 i {
+            margin-right: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .body {
+            padding: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        label i {
+            color: black;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: black;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .result-area {
+            position: relative;
+            margin-top: 1rem;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .copy-btn:hover {
+            background: #667eea;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-text {
+            font-size: 0.75rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .feature-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            background: #e9ecef;
+            transform: translateY(-3px);
+        }
+
+        .feature-card i {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .body {
+                padding: 1.5rem;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="crypto-card">
+            <div class="header">
+                <h1><i class="fas fa-shield-alt"></i> CryptoShield</h1>
+                <p>Secure Text Encryption with Flask Backend | AES-256 | Caesar | Base64 | SHA-256</p>
+                <div class="status-badge" id="apiStatus">Checking API...</div>
+            </div>
+            
+            <div class="body">
+                <div class="input-group">
+                    <label><i class="fas fa-file-alt"></i> Plain Text</label>
+                    <textarea id="plaintext" placeholder="Enter your secret message here..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-cogs"></i> Encryption Algorithm</label>
+                    <select id="algorithm">
+                        <option value="caesar">🔐 Caesar Cipher (Shift 3)</option>
+                        <option value="aes">🔒 AES-256 (CBC Mode)</option>
+                        <option value="base64">📦 Base64 Encoding</option>
+                        <option value="sha256">🌀 SHA-256 Hashing (One-Way)</option>
+                    </select>
+                    <div class="info-text">
+                        <i class="fas fa-info-circle"></i> 
+                        Caesar, AES, and Base64 are reversible. SHA-256 is a one-way hash.
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="encryptBtn">
+                        <i class="fas fa-lock"></i> Encrypt / Hash
+                    </button>
+                    <button class="btn-secondary" id="decryptBtn">
+                        <i class="fas fa-unlock-alt"></i> Decrypt (If Reversible)
+                    </button>
+                </div>
+
+                <div class="loader" id="loader">
+                    <div class="spinner"></div>
+                </div>
+
+                <div class="input-group result-area">
+                    <label><i class="fas fa-key"></i> Result</label>
+                    <textarea id="result" readonly placeholder="Encrypted or decrypted result will appear here..."></textarea>
+                    <button class="copy-btn" id="copyBtn">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+
+                <div class="feature-section">
+                    <h4><i class="fas fa-star"></i> Advanced Features</h4>
+                    <div class="feature-grid">
+                        <div class="feature-card" id="saveFeature">
+                            <i class="fas fa-save"></i>
+                            <div>Save Result</div>
+                            <small>Store in localStorage</small>
+                        </div>
+                        <div class="feature-card" id="loadFeature">
+                            <i class="fas fa-folder-open"></i>
+                            <div>Load Last</div>
+                            <small>Restore saved data</small>
+                        </div>
+                        <div class="feature-card" id="clearFeature">
+                            <i class="fas fa-trash-alt"></i>
+                            <div>Clear All</div>
+                            <small>Reset fields</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        // DOM Elements
+        const plaintextEl = document.getElementById('plaintext');
+        const algorithmEl = document.getElementById('algorithm');
+        const resultEl = document.getElementById('result');
+        const encryptBtn = document.getElementById('encryptBtn');
+        const decryptBtn = document.getElementById('decryptBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const loader = document.getElementById('loader');
+        const apiStatus = document.getElementById('apiStatus');
+
+        // Helper: Show/hide loader
+        function setLoading(loading) {
+            if (loading) {
+                loader.classList.add('active');
+            } else {
+                loader.classList.remove('active');
+            }
+        }
+
+        // Helper: Show status message
+        function showStatus(message, isError = false) {
+            apiStatus.textContent = message;
+            apiStatus.className = `status-badge ${isError ? 'status-error' : 'status-success'}`;
+            setTimeout(() => {
+                if (apiStatus.textContent === message) {
+                    apiStatus.textContent = 'Ready';
+                    apiStatus.className = 'status-badge status-success';
+                }
+            }, 3000);
+        }
+
+        // Check API health
+        async function checkAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    apiStatus.textContent = '✅ API Connected';
+                    apiStatus.className = 'status-badge status-success';
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                apiStatus.textContent = '⚠️ API Offline - Start Flask Server';
+                apiStatus.className = 'status-badge status-error';
+                console.error('API Error:', error);
+            }
+        }
+
+        // Encrypt function
+        async function encrypt() {
+            const plaintext = plaintextEl.value.trim();
+            const algorithm = algorithmEl.value;
+
+            if (!plaintext) {
+                showStatus('Please enter text to encrypt', true);
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/encrypt`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        plaintext: plaintext,
+                        algorithm: algorithm
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    resultEl.value = data.ciphertext;
+                    showStatus(`✅ ${algorithm.toUpperCase()} encryption successful`);
+                } else {
+                    throw new Error(data.error || 'Encryption failed');
+                }
+            } catch (error) {
+                showStatus(`Encryption error: ${error.message}`, true);
+                resultEl.value = '';
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Decrypt function
+        async function decrypt() {
+            const ciphertext = resultEl.value.trim();
+            const algorithm = algorithmEl.value;
+
+            if (!ciphertext) {
+                showStatus('No result to decrypt. Encrypt something first.', true);
+                return;
+            }
+
+            if (algorithm === 'sha256') {
+                showStatus('SHA-256 is a one-way hash and cannot be decrypted', true);
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const response = await fetch(`${API_BASE}/decrypt`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        ciphertext: ciphertext,
+                        algorithm: algorithm
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    plaintextEl.value = data.plaintext;
+                    showStatus(`✅ ${algorithm.toUpperCase()} decryption successful`);
+                } else {
+                    throw new Error(data.error || 'Decryption failed');
+                }
+            } catch (error) {
+                showStatus(`Decryption error: ${error.message}`, true);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Copy to clipboard
+        async function copyResult() {
+            const result = resultEl.value;
+            if (!result) {
+                showStatus('Nothing to copy', true);
+                return;
+            }
+            
+            try {
+                await navigator.clipboard.writeText(result);
+                showStatus('✅ Copied to clipboard!');
+            } catch (err) {
+                resultEl.select();
+                document.execCommand('copy');
+                showStatus('✅ Copied (fallback method)');
+            }
+        }
+
+        // Save to localStorage
+        function saveResult() {
+            const result = resultEl.value;
+            const plaintext = plaintextEl.value;
+            const algorithm = algorithmEl.value;
+            
+            if (!result) {
+                showStatus('No result to save', true);
+                return;
+            }
+            
+            const data = {
+                result: result,
+                plaintext: plaintext,
+                algorithm: algorithm,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('savedCrypto', JSON.stringify(data));
+            showStatus('✅ Saved to localStorage');
+        }
+
+        // Load from localStorage
+        function loadLast() {
+            const saved = localStorage.getItem('savedCrypto');
+            if (!saved) {
+                showStatus('No saved data found', true);
+                return;
+            }
+            
+            try {
+                const data = JSON.parse(saved);
+                resultEl.value = data.result;
+                plaintextEl.value = data.plaintext || '';
+                algorithmEl.value = data.algorithm || 'caesar';
+                showStatus('✅ Loaded last saved data');
+            } catch (error) {
+                showStatus('Error loading saved data', true);
+            }
+        }
+
+        // Clear all fields
+        function clearAll() {
+            plaintextEl.value = '';
+            resultEl.value = '';
+            showStatus('Cleared all fields');
+        }
+
+        // Event Listeners
+        encryptBtn.addEventListener('click', encrypt);
+        decryptBtn.addEventListener('click', decrypt);
+        copyBtn.addEventListener('click', copyResult);
+        document.getElementById('saveFeature').addEventListener('click', saveResult);
+        document.getElementById('loadFeature').addEventListener('click', loadLast);
+        document.getElementById('clearFeature').addEventListener('click', clearAll);
+
+        // Set example text
+        plaintextEl.value = 'Hello! This is a secret message.';
+
+        // Check API on load
+        checkAPI();
+        // Check API every 10 seconds
+        setInterval(checkAPI, 10000);
+    </script>
+</body>
+</html>
